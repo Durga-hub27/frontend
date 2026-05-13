@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import StatCard from '@/components/dashboard/StatCard';
+import AllocateRoomModal from '@/components/hostel/AllocateRoomModal';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { 
@@ -26,6 +27,7 @@ import {
 import { Plus, Download, Filter, ArrowRight, Calendar, Info } from 'lucide-react';
 
 const Dashboard = () => {
+  const [isAllocateModalOpen, setIsAllocateModalOpen] = useState(false);
   return (
     <div className="space-y-8 pb-10">
       {/* Header */}
@@ -42,6 +44,9 @@ const Dashboard = () => {
           </Button>
           <Button className="gap-2 shadow-lg shadow-blue-200">
             <Plus size={18} /> New Admission
+          </Button>
+          <Button onClick={() => setIsAllocateModalOpen(true)} className="gap-2 shadow-lg shadow-emerald-200 bg-emerald-600 hover:bg-emerald-700">
+            <Plus size={18} /> Allocate Room
           </Button>
         </div>
       </div>
@@ -202,6 +207,11 @@ const Dashboard = () => {
           </CardContent>
         </Card>
       </div>
+      <AllocateRoomModal 
+        isOpen={isAllocateModalOpen} 
+        onClose={() => setIsAllocateModalOpen(false)} 
+        onSuccess={() => { /* optionally refresh data */ }}
+      />
     </div>
   );
 };

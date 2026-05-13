@@ -3,6 +3,8 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Bus, MapPin, Users, Shield, Navigation, Settings, Plus } from 'lucide-react';
 import { cn } from "@/utils/cn";
+import AddRoute from "./AddRoute";
+import LiveRouteMap from "./LiveRouteMap";
 
 const transportStats = [
   { title: 'Total Buses', value: '32', icon: <Bus />, color: 'blue' },
@@ -106,8 +108,10 @@ const TransportDashboard = () => {
           </CardContent>
         </Card>
       </div>
-    </div>
-  );
+    <AddRoute />
+    <LiveRouteMap />
+  </div>
+);
 };
 
 export default TransportDashboard;

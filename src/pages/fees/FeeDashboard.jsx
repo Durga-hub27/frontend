@@ -37,7 +37,7 @@ const FeeDashboard = () => {
 
   const fetchReport = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/fees/report');
+      const response = await axios.get('http://localhost:5000/api/fees/report/refresh');
       setReportData(response.data);
     } catch (error) {
       console.error('Error fetching financial report:', error);
@@ -45,6 +45,8 @@ const FeeDashboard = () => {
       setLoading(false);
     }
   };
+
+
 
   const handleInputChange = (e) => {
     setPaymentForm({ ...paymentForm, [e.target.name]: e.target.value });

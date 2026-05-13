@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Home, UserCheck, AlertTriangle, Key, ArrowUpRight, Bed, Plus } from 'lucide-react';
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/utils/cn";
+import AllocateRoomModal from '@/components/hostel/AllocateRoomModal';
 
 const hostelStats = [
   { title: 'Total Capacity', value: '1,200', icon: <Home />, color: 'blue' },
@@ -20,6 +21,7 @@ const blocks = [
 ];
 
 const HostelDashboard = () => {
+  const [isAllocateModalOpen, setIsAllocateModalOpen] = useState(false);
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -27,7 +29,7 @@ const HostelDashboard = () => {
           <h1 className="text-4xl font-black text-slate-900 tracking-tight mb-2">Hostel Management</h1>
           <p className="text-slate-500 font-medium">Manage student accommodation and facilities.</p>
         </div>
-        <Button className="gap-2 shadow-lg shadow-blue-200">
+        <Button onClick={() => setIsAllocateModalOpen(true)} className="gap-2 shadow-lg shadow-blue-200">
           <Plus size={18} /> Allocate Room
         </Button>
       </div>
@@ -96,6 +98,12 @@ const HostelDashboard = () => {
           </CardContent>
         </Card>
       </div>
+      
+      <AllocateRoomModal 
+        isOpen={isAllocateModalOpen} 
+        onClose={() => setIsAllocateModalOpen(false)} 
+        onSuccess={() => { /* optionally refresh data */ }}
+      />
     </div>
   );
 };
