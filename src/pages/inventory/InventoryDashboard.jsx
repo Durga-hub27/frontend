@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { 
@@ -14,6 +14,8 @@ import {
   Plus
 } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
+import AddAssetModal from '@/components/inventory/AddAssetModal';
+import { fetchAssets } from '@/api/inventoryApi';
 
 const inventoryStats = [
   { title: 'Total Assets', value: '4,520', icon: <Box />, color: 'blue' },
@@ -30,6 +32,24 @@ const categories = [
 ];
 
 const InventoryDashboard = () => {
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [assets, setAssets] = useState([]);
+
+  const loadAssets = async () => {
+    try {
+      const data = await fetchAssets();
+      if (data.success) {
+        setAssets(data.data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch assets', error);
+    }
+  };
+
+  useEffect(() => {
+    loadAssets();
+  }, []);
+
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -41,7 +61,7 @@ const InventoryDashboard = () => {
           <Button variant="outline" className="gap-2 rounded-2xl">
             Asset Reports
           </Button>
-          <Button className="gap-2 shadow-lg shadow-blue-200">
+          <Button className="gap-2 shadow-lg shadow-blue-200" onClick={() => setIsAddModalOpen(true)}>
             <Plus size={18} /> Add Asset
           </Button>
         </div>
@@ -124,6 +144,50 @@ const InventoryDashboard = () => {
           </CardContent>
         </Card>
       </div>
+
+      {assets.length > 0 && (
+        <Card className="border-none shadow-xl mt-8">
+          <CardHeader className="border-b border-slate-50 pb-6">
+            <CardTitle>Recent Assets</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-6">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left text-slate-500">
+                <thead className="text-xs text-slate-400 uppercase bg-slate-50">
+                  <tr>
+                    <th className="px-6 py-4 rounded-tl-xl">Asset ID</th>
+                    <th className="px-6 py-4">Name</th>
+                    <th className="px-6 py-4">Category</th>
+                    <th className="px-6 py-4">Status</th>
+                    <th className="px-6 py-4 rounded-tr-xl">Location</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {assets.map((asset, i) => (
+                    <tr key={i} className="bg-white border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                      <td className="px-6 py-4 font-bold text-slate-900">{asset.assetId}</td>
+                      <td className="px-6 py-4 font-medium">{asset.name}</td>
+                      <td className="px-6 py-4">{asset.category}</td>
+                      <td className="px-6 py-4">
+                        <Badge variant={asset.status === 'Available' ? 'success' : asset.status === 'In Use' ? 'default' : 'warning'}>
+                          {asset.status}
+                        </Badge>
+                      </td>
+                      <td className="px-6 py-4">{asset.location || '-'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <AddAssetModal 
+        isOpen={isAddModalOpen} 
+        onClose={() => setIsAddModalOpen(false)} 
+        onSuccess={loadAssets} 
+      />
     </div>
   );
 };

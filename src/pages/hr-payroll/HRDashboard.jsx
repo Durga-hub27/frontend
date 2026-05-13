@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Users, Briefcase, Calendar, Wallet, PieChart, TrendingUp, Search, UserPlus } from 'lucide-react';
@@ -12,6 +12,8 @@ import {
   ResponsiveContainer,
   Cell
 } from 'recharts';
+import AddEmployeeModal from '@/components/hr-payroll/AddEmployeeModal';
+import { fetchEmployees } from '@/api/hrApi';
 
 const hrStats = [
   { title: 'Total Employees', value: '245', icon: <Users />, color: 'blue' },
@@ -28,6 +30,24 @@ const hrData = [
 ];
 
 const HRDashboard = () => {
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [employees, setEmployees] = useState([]);
+
+  const loadEmployees = async () => {
+    try {
+      const data = await fetchEmployees();
+      if (data.success) {
+        setEmployees(data.data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch employees', error);
+    }
+  };
+
+  useEffect(() => {
+    loadEmployees();
+  }, []);
+
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -39,7 +59,7 @@ const HRDashboard = () => {
           <Button variant="outline" className="gap-2 rounded-2xl">
             Attendance Log
           </Button>
-          <Button className="gap-2 shadow-lg shadow-blue-200">
+          <Button className="gap-2 shadow-lg shadow-blue-200" onClick={() => setIsAddModalOpen(true)}>
             <UserPlus size={18} /> Add Employee
           </Button>
         </div>
@@ -128,6 +148,52 @@ const HRDashboard = () => {
           </CardContent>
         </Card>
       </div>
+
+      {employees.length > 0 && (
+        <Card className="border-none shadow-xl mt-8">
+          <CardHeader className="border-b border-slate-50 pb-6">
+            <CardTitle>Recent Employees</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-6">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left text-slate-500">
+                <thead className="text-xs text-slate-400 uppercase bg-slate-50">
+                  <tr>
+                    <th className="px-6 py-4 rounded-tl-xl">Employee ID</th>
+                    <th className="px-6 py-4">Name</th>
+                    <th className="px-6 py-4">Department</th>
+                    <th className="px-6 py-4">Designation</th>
+                    <th className="px-6 py-4">Salary</th>
+                    <th className="px-6 py-4 rounded-tr-xl">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {employees.map((emp, i) => (
+                    <tr key={i} className="bg-white border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                      <td className="px-6 py-4 font-bold text-slate-900">{emp.employeeId}</td>
+                      <td className="px-6 py-4 font-medium">{emp.firstName} {emp.lastName}</td>
+                      <td className="px-6 py-4">{emp.department}</td>
+                      <td className="px-6 py-4">{emp.designation}</td>
+                      <td className="px-6 py-4 font-medium text-slate-900">${emp.salary.toLocaleString()}</td>
+                      <td className="px-6 py-4">
+                        <Badge variant={emp.status === 'Active' ? 'success' : emp.status === 'On Leave' ? 'warning' : 'destructive'}>
+                          {emp.status}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <AddEmployeeModal 
+        isOpen={isAddModalOpen} 
+        onClose={() => setIsAddModalOpen(false)} 
+        onSuccess={loadEmployees} 
+      />
     </div>
   );
 };
