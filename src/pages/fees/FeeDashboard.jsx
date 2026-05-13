@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { CreditCard, TrendingUp, AlertCircle, CheckCircle2, Clock, DollarSign, Plus, Loader2, X, User, Calendar } from 'lucide-react';
 import axios from 'axios';
+import { getApiUrl } from '@/api/config';
 import { cn } from '@/utils/cn';
 
 const FeeDashboard = () => {
@@ -37,7 +38,7 @@ const FeeDashboard = () => {
 
   const fetchReport = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/fees/report/refresh');
+      const response = await axios.get(getApiUrl('/api/fees/report/refresh'));
       setReportData(response.data);
     } catch (error) {
       console.error('Error fetching financial report:', error);
@@ -56,7 +57,7 @@ const FeeDashboard = () => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await axios.post('http://localhost:5000/api/fees', paymentForm);
+      await axios.post(getApiUrl('/api/fees'), paymentForm);
       alert('Payment added successfully!');
       setIsModalOpen(false);
       fetchReport(); // Refresh stats

@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Search, Filter, MoreVertical, Eye, Edit, Trash2, Plus, Loader2, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { getApiUrl } from '@/api/config';
 import { cn } from '@/utils/cn';
 
 const ApplicationsList = () => {
@@ -34,7 +35,7 @@ const ApplicationsList = () => {
       if (statusFilter !== 'All') params.status = statusFilter;
       if (deptFilter !== 'All') params.department = deptFilter;
 
-      const response = await axios.get('http://localhost:5000/api/applications', { params });
+      const response = await axios.get(getApiUrl('/api/applications'), { params });
       setApplications(response.data);
     } catch (error) {
       console.error('Error fetching applications:', error);
@@ -55,7 +56,7 @@ const ApplicationsList = () => {
   };
 
   const handleExport = () => {
-    window.location.href = 'http://localhost:5000/api/applications/export';
+    window.location.href = getApiUrl('/api/applications/export');
   };
 
   return (

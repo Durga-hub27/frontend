@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Bed, User, Info, Search, Filter, Loader2, X, Plus } from 'lucide-react';
 import { cn } from "@/utils/cn";
 import axios from 'axios';
+import { getApiUrl } from '@/api/config';
 
 const RoomAllocation = () => {
   const [rooms, setRooms] = useState([]);
@@ -16,7 +17,7 @@ const RoomAllocation = () => {
 
   const fetchRooms = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/hostel/rooms');
+      const response = await axios.get(getApiUrl('/api/hostel/rooms'));
       setRooms(response.data);
     } catch (error) {
       console.error('Error fetching rooms:', error);
@@ -33,7 +34,7 @@ const RoomAllocation = () => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await axios.post('http://localhost:5000/api/hostel/allocate', {
+      await axios.post(getApiUrl('/api/hostel/allocate'), {
         roomId: selectedRoom.roomId,
         studentName
       });

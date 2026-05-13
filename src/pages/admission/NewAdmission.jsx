@@ -3,6 +3,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { User, Mail, Phone, MapPin, GraduationCap, FileText, CheckCircle2, Loader2 } from 'lucide-react';
 import axios from 'axios';
+import { getApiUrl } from '@/api/config';
 import { useNavigate } from 'react-router-dom';
 
 const NewAdmission = () => {
@@ -26,7 +27,7 @@ const NewAdmission = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      await axios.post('http://localhost:5000/api/applications', formData);
+      await axios.post(getApiUrl('/api/applications'), formData);
       alert('Application submitted successfully!');
       navigate('/admissions');
     } catch (error) {
